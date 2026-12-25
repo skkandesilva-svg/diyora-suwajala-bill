@@ -270,7 +270,11 @@
           </div>
         </div>
 
-        <div class="row-2" style="margin-top:6px;">
+        <div class="row-3" style="margin-top:6px;">
+          <div>
+            <label>Invoice No.</label>
+            <input id="fInvNo" style="width:100%;" oninput="renderReceipt()" />
+          </div>
           <div>
             <label>Complaint / Bill No.</label>
             <input id="fComplaint" style="width:100%;" oninput="renderReceipt()" />
@@ -292,8 +296,16 @@
           </div>
         </div>
 
-        <label>WhatsApp / දුරකථන</label>
-        <input id="fCustPhone" style="width:100%;" placeholder="07XXXXXXXX" />
+        <div class="row-2">
+          <div>
+            <label>Customer Address (ලිපිනය)</label>
+            <input id="fCustAddr" style="width:100%;" placeholder="Customer address" oninput="renderReceipt()" />
+          </div>
+          <div>
+            <label>WhatsApp / දුරකථන</label>
+            <input id="fCustPhone" style="width:100%;" placeholder="07XXXXXXXX" oninput="renderReceipt()" />
+          </div>
+        </div>
 
         <label>භාණ්ඩය / Stock</label>
         <div class="row-3">
@@ -318,12 +330,12 @@
             <input id="fService" type="number" min="0" value="500" style="width:100%;" oninput="renderReceipt()" />
           </div>
           <div>
-            <label>පළමු වාරිකය</label>
-            <input id="fPaid" type="number" min="0" value="0" style="width:100%;" oninput="renderReceipt()" />
+            <label>Discount (වට්ටම)</label>
+            <input id="fDisc" type="number" min="0" value="0" style="width:100%;" oninput="renderReceipt()" />
           </div>
           <div>
-            <label>Discount</label>
-            <input id="fDisc" type="number" min="0" value="0" style="width:100%;" oninput="renderReceipt()" />
+            <label>පළමු වාරිකය</label>
+            <input id="fPaid" type="number" min="0" value="0" style="width:100%;" oninput="renderReceipt()" />
           </div>
         </div>
 
@@ -344,6 +356,7 @@
             <div style="font-size:0.78rem;color:#475569;" id="rAddress">AIRPORT ROAD ADIAMBALAMA</div>
             <div style="font-size:0.8rem;color:#334155;" id="rPhones">070 3292320 / 071 7792320</div>
             <div class="r-check">✓</div>
+            <div style="font-weight:800;font-size:0.95rem;color:#0f766e;" id="rInvNo">Invoice: INV-1001</div>
             <div style="font-weight:800;font-size:1.05rem;" id="rComplaint">complain number - 66824</div>
             <div style="font-size:0.85rem;color:#475569;" id="rDate">2026/12/22</div>
             <div style="font-size:0.85rem;margin-top:4px;"><span id="lblTech">කාර්මිකයා:</span> <strong id="rTech">-</strong></div>
@@ -354,8 +367,11 @@
           <div class="r-box">
             <div id="rItems"></div>
             <div class="r-sum"><span id="lblService">සේවා ගාස්තුව</span><span id="rService">+ Rs. 0.00</span></div>
+            <div class="r-sum"><span id="lblDisc">වට්ටම (Discount)</span><span id="rDisc">- Rs. 0.00</span></div>
             <div class="r-sum"><span id="lblSub">මුළු එකතුව</span><span id="rSub">Rs. 0.00</span></div>
             <div class="r-sum"><span id="lblCust">ගනුදෙනුකරු</span><strong id="rCust">-</strong></div>
+            <div class="r-sum"><span id="lblCustAddr">ලිපිනය</span><span id="rCustAddr">-</span></div>
+            <div class="r-sum"><span id="lblCustPhone">දුරකථන</span><span id="rCustPhone">-</span></div>
             <div class="r-sum"><span id="lblPaid">පළමු වාරිකය</span><span id="rPaid">Rs. 0.00</span></div>
             <div class="r-due"><span id="lblDue">ගෙවිය යුතු ශේෂය</span><span id="rDue">Rs. 0.00</span></div>
           </div>
@@ -371,7 +387,7 @@
     <section id="tab-history" class="panel hidden">
       <h3 style="margin-top:0;">Invoice History</h3>
       <table>
-        <thead><tr><th>No.</th><th>Date</th><th>Customer</th><th>Balance</th><th>Action</th></tr></thead>
+        <thead><tr><th>Invoice No.</th><th>Complaint</th><th>Date</th><th>Customer</th><th>Balance</th><th>Action</th></tr></thead>
         <tbody id="historyRows"></tbody>
       </table>
     </section>
@@ -424,7 +440,7 @@
   </div>
 
   <script>
-    const KEY = "diyora_suwajala_v3";
+    const KEY = "diyora_suwajala_v4";
     const def = {
       pin: "1234",
       lang: "si",
@@ -435,6 +451,7 @@
       logo: "",
       logoSize: 44,
       complaint: "66824",
+      nextInvNo: 1001,
       tech: "kasun anjana de silva",
       serviceFee: 500,
       stock: [
@@ -455,6 +472,11 @@
 
     let db = Object.assign(cloneObj(def), JSON.parse(localStorage.getItem(KEY) || "{}"));
     let items = [];
+
+    function formatInvNo(n) {
+      const num = Math.max(1001, Number(n || 1001));
+      return "INV-" + num;
+    }
 
     function saveDb() {
       localStorage.setItem(KEY, JSON.stringify(db));
@@ -575,35 +597,46 @@
         const s = db.stock.find(x => x.name === it.name);
         if (s) s.qty = Math.max(0, s.qty - it.qty);
       });
+      const invNo = document.getElementById("fInvNo").value.trim() || formatInvNo(db.nextInvNo);
+      const complaint = document.getElementById("fComplaint").value.trim() || "66824";
       const inv = {
-        no: document.getElementById("fComplaint").value.trim() || "66824",
+        invNo,
+        no: complaint,
         date: document.getElementById("fDate").value,
         cust: document.getElementById("fCust").value.trim() || "-",
+        address: document.getElementById("fCustAddr").value.trim(),
         phone: document.getElementById("fCustPhone").value.trim(),
         tech: document.getElementById("fTech").value.trim(),
         service: t.service,
+        disc: t.disc,
         paid: t.paid,
         due: t.due,
         items: cloneObj(items)
       };
       db.invoices.unshift(inv);
-      db.tx.push({ type: "income", note: "Bill #" + inv.no + " - " + inv.cust, amount: t.gross });
+      db.tx.push({ type: "income", note: `${invNo} (#${complaint}) - ${inv.cust}`, amount: t.gross });
+      db.nextInvNo = Math.max(Number(db.nextInvNo || 1001) + 1, 1002);
+      document.getElementById("fInvNo").value = formatInvNo(db.nextInvNo);
       saveDb();
       renderStock();
       renderTx();
       renderHistory();
-      alert("බිල සුරැකුණා & Stock අඩු වුණා");
+      renderReceipt();
+      alert(`බිල (${invNo}) සුරැකුණා & Stock අඩු වුණා`);
     }
 
     function loadInv(i) {
       const inv = db.invoices[i];
       if (!inv) return;
-      document.getElementById("fComplaint").value = inv.no;
+      document.getElementById("fInvNo").value = inv.invNo || formatInvNo(1001 + i);
+      document.getElementById("fComplaint").value = inv.no || "";
       document.getElementById("fDate").value = inv.date || "";
       document.getElementById("fCust").value = inv.cust || "";
+      document.getElementById("fCustAddr").value = inv.address || "";
       document.getElementById("fCustPhone").value = inv.phone || "";
       document.getElementById("fTech").value = inv.tech || "";
       document.getElementById("fService").value = inv.service || 0;
+      document.getElementById("fDisc").value = inv.disc || 0;
       document.getElementById("fPaid").value = inv.paid || 0;
       items = cloneObj(inv.items || []);
       renderReceipt();
@@ -682,9 +715,10 @@
 
     function downloadPng() {
       const t = totals();
+      const invNo = document.getElementById("fInvNo").value.trim() || formatInvNo(db.nextInvNo);
       const c = document.createElement("canvas");
       c.width = 720;
-      c.height = 680;
+      c.height = 720;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#f4f6f9";
       ctx.fillRect(0, 0, c.width, c.height);
@@ -692,29 +726,37 @@
       ctx.font = "bold 28px sans-serif";
       ctx.fillText(db.company + " | " + db.badge, 36, 56);
       ctx.font = "18px sans-serif";
-      ctx.fillText("complain number - " + document.getElementById("fComplaint").value + "   " + document.getElementById("fDate").value, 36, 96);
+      ctx.fillText(`${invNo}   complain number - ${document.getElementById("fComplaint").value}   ${document.getElementById("fDate").value}`, 36, 96);
+      ctx.fillText(`Customer: ${document.getElementById("fCust").value || "-"}  |  ${document.getElementById("fCustPhone").value || "-"}`, 36, 126);
       ctx.font = "bold 34px sans-serif";
-      ctx.fillText("Rs. " + t.gross.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 150);
-      let y = 210;
+      ctx.fillText("Rs. " + t.gross.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 174);
+      let y = 230;
       items.forEach(x => {
         ctx.font = "20px sans-serif";
         ctx.fillText(`${x.name} x${x.qty}  Rs. ${(x.qty * x.price).toLocaleString()}`, 36, y);
         y += 34;
       });
       ctx.font = "bold 24px sans-serif";
-      ctx.fillText((db.lang === "en" ? "Balance Due: " : "ගෙවිය යුතු ශේෂය: ") + "Rs. " + t.due.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 610);
+      ctx.fillText((db.lang === "en" ? "Balance Due: " : "ගෙවිය යුතු ශේෂය: ") + "Rs. " + t.due.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 650);
       const a = document.createElement("a");
-      a.download = "bill-" + (document.getElementById("fComplaint").value || "receipt") + ".png";
+      a.download = `${invNo}.png`;
       a.href = c.toDataURL("image/png");
       a.click();
     }
 
     function shareWhatsApp() {
       const t = totals();
+      const invNo = document.getElementById("fInvNo").value.trim() || formatInvNo(db.nextInvNo);
       const phone = document.getElementById("fCustPhone").value.replace(/\D/g, "");
+      const cust = document.getElementById("fCust").value || "-";
+      const addr = document.getElementById("fCustAddr").value || "-";
+      const custPhone = document.getElementById("fCustPhone").value || "-";
       const msg = encodeURIComponent(
-        `${db.company} (${db.badge})\ncomplain number - ${document.getElementById("fComplaint").value}\n` +
-        `${db.lang === "en" ? "Customer" : "ගනුදෙනුකරු"}: ${document.getElementById("fCust").value || "-"}\n` +
+        `${db.company} (${db.badge})\nInvoice: ${invNo}\ncomplain number - ${document.getElementById("fComplaint").value}\n` +
+        `${db.lang === "en" ? "Customer" : "ගනුදෙනුකරු"}: ${cust}\n` +
+        `${db.lang === "en" ? "Address" : "ලිපිනය"}: ${addr}\n` +
+        `${db.lang === "en" ? "Phone" : "දුරකථන"}: ${custPhone}\n` +
+        `${db.lang === "en" ? "Discount" : "වට්ටම"}: Rs. ${t.disc.toLocaleString()}\n` +
         `${db.lang === "en" ? "Total" : "මුළු එකතුව"}: Rs. ${t.gross.toLocaleString()}\n` +
         `${db.lang === "en" ? "Balance Due" : "ගෙවිය යුතු ශේෂය"}: Rs. ${t.due.toLocaleString()}`
       );
@@ -748,7 +790,7 @@
 
     function renderHistory() {
       document.getElementById("historyRows").innerHTML = db.invoices.map((inv, i) =>
-        `<tr><td>${inv.no}</td><td>${inv.date || "-"}</td><td>${inv.cust}</td><td>Rs. ${Number(inv.due || 0).toLocaleString()}</td><td>` +
+        `<tr><td>${inv.invNo || formatInvNo(1001 + i)}</td><td>${inv.no || "-"}</td><td>${inv.date || "-"}</td><td>${inv.cust}</td><td>Rs. ${Number(inv.due || 0).toLocaleString()}</td><td>` +
         `<button onclick="loadInv(${i})">Open</button> ` +
         `<button class="btn-danger" onclick="delInv(${i})">x</button></td></tr>`
       ).join("");
@@ -763,7 +805,9 @@
       document.getElementById("rAddress").textContent = db.address;
       document.getElementById("rPhones").textContent = db.phones;
 
+      const invNo = document.getElementById("fInvNo").value.trim() || formatInvNo(db.nextInvNo);
       const compVal = document.getElementById("fComplaint").value || "66824";
+      document.getElementById("rInvNo").textContent = (en ? "Invoice: " : "ඉන්වොයිසිය: ") + invNo;
       document.getElementById("rComplaint").textContent = (en ? "complaint number - " : "complain number - ") + compVal;
       document.getElementById("rDate").textContent = (document.getElementById("fDate").value || "").replaceAll("-", "/");
       document.getElementById("lblTech").textContent = en ? "Technician:" : "කාර්මිකයා:";
@@ -785,10 +829,16 @@
 
       document.getElementById("lblService").textContent = en ? "Service Charge" : "සේවා ගාස්තුව";
       document.getElementById("rService").textContent = "+ Rs. " + t.service.toLocaleString("en-US", { minimumFractionDigits: 2 });
+      document.getElementById("lblDisc").textContent = en ? "Discount" : "වට්ටම (Discount)";
+      document.getElementById("rDisc").textContent = "- Rs. " + t.disc.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblSub").textContent = en ? "Subtotal" : "මුළු එකතුව";
       document.getElementById("rSub").textContent = "Rs. " + t.gross.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblCust").textContent = en ? "Customer" : "ගනුදෙනුකරු";
       document.getElementById("rCust").textContent = document.getElementById("fCust").value || "-";
+      document.getElementById("lblCustAddr").textContent = en ? "Address" : "ලිපිනය";
+      document.getElementById("rCustAddr").textContent = document.getElementById("fCustAddr").value || "-";
+      document.getElementById("lblCustPhone").textContent = en ? "Phone" : "දුරකථන";
+      document.getElementById("rCustPhone").textContent = document.getElementById("fCustPhone").value || "-";
       document.getElementById("lblPaid").textContent = en ? "First Installment" : "පළමු වාරිකය";
       document.getElementById("rPaid").textContent = "Rs. " + t.paid.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblDue").textContent = en ? "Balance Due" : "ගෙවිය යුතු ශේෂය";
@@ -804,6 +854,7 @@
       document.getElementById("fAddress").value = db.address;
       document.getElementById("fPhones").value = db.phones;
       document.getElementById("logoSize").value = db.logoSize;
+      document.getElementById("fInvNo").value = formatInvNo(db.nextInvNo);
       document.getElementById("fComplaint").value = db.complaint;
       document.getElementById("fDate").value = new Date().toISOString().slice(0, 10);
       document.getElementById("fTech").value = db.tech;
