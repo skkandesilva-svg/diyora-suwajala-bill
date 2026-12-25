@@ -151,21 +151,31 @@
       overflow: hidden;
       max-width: 480px;
       margin: 0 auto;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .wm-layer {
       position: absolute;
-      inset: -30%;
+      inset: -65%;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
+      gap: 34px 20px;
       align-items: center;
       justify-items: center;
       transform: rotate(-26deg);
-      color: rgba(15, 23, 42, 0.07);
+      color: rgba(15, 23, 42, 0.085);
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
+      letter-spacing: 0.5px;
       pointer-events: none;
       user-select: none;
+      z-index: 0;
+    }
+    .r-logo {
+      display: none;
+      max-width: 140px;
+      object-fit: contain;
+      margin: 0 auto 8px;
     }
     .r-pill {
       display: inline-block;
@@ -176,6 +186,12 @@
       font-weight: 700;
       background: #fff;
     }
+    .r-cta {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0f766e;
+    }
     .r-head { text-align: center; position: relative; z-index: 1; }
     .r-check {
       width: 44px; height: 44px; border-radius: 50%;
@@ -185,9 +201,12 @@
     }
     .r-big { text-align: center; font-size: 1.8rem; font-weight: 900; margin: 8px 0 14px; position: relative; z-index: 1; }
     .r-box {
-      background: #fff; border-radius: 16px; padding: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 16px;
+      padding: 14px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-      position: relative; z-index: 1;
+      position: relative;
+      z-index: 1;
     }
     .r-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eef2f7; font-size: 0.92rem; }
     .r-sum { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 0.92rem; }
@@ -197,7 +216,8 @@
     @media print {
       body { background: #fff; }
       .shell > .panel:not(.print-only), .editor-col, .actions, .tabs, .top-head { display: none !important; }
-      .receipt { box-shadow: none; max-width: 100%; }
+      .panel.print-only { border: none; padding: 0; background: transparent; }
+      .receipt { box-shadow: none; max-width: 100%; border-radius: 0; }
     }
   </style>
 </head>
@@ -351,14 +371,16 @@
         <div id="receipt" class="receipt">
           <div class="wm-layer" id="wmLayer"></div>
           <div class="r-head">
+            <img id="rLogo" class="r-logo" alt="logo" />
             <span class="r-pill" id="rBadge">සුවජල</span>
             <div style="font-size:1.35rem;font-weight:900;margin-top:8px;" id="rCompany">DIYORA TECHNOLOGY</div>
             <div style="font-size:0.78rem;color:#475569;" id="rAddress">AIRPORT ROAD ADIAMBALAMA</div>
             <div style="font-size:0.8rem;color:#334155;" id="rPhones">070 3292320 / 071 7792320</div>
+            <div class="r-cta" id="rCta">නඩත්තු සේවා සහ නව RO පද්ධති සඳහා අදම අමතන්න</div>
             <div class="r-check">✓</div>
             <div style="font-weight:800;font-size:0.95rem;color:#0f766e;" id="rInvNo">Invoice: INV-1001</div>
-            <div style="font-weight:800;font-size:1.05rem;" id="rComplaint">complain number - 66824</div>
-            <div style="font-size:0.85rem;color:#475569;" id="rDate">2026/12/22</div>
+            <div style="font-weight:800;font-size:1.05rem;" id="rComplaint">Complaint No. - 66824</div>
+            <div style="font-size:0.85rem;color:#475569;" id="rDate">2026/12/25</div>
             <div style="font-size:0.85rem;margin-top:4px;"><span id="lblTech">කාර්මිකයා:</span> <strong id="rTech">-</strong></div>
           </div>
 
@@ -366,6 +388,7 @@
 
           <div class="r-box">
             <div id="rItems"></div>
+            <div class="r-sum"><span id="lblItemsSum">භාණ්ඩ එකතුව</span><span id="rItemsSum">Rs. 0.00</span></div>
             <div class="r-sum"><span id="lblService">සේවා ගාස්තුව</span><span id="rService">+ Rs. 0.00</span></div>
             <div class="r-sum"><span id="lblDisc">වට්ටම (Discount)</span><span id="rDisc">- Rs. 0.00</span></div>
             <div class="r-sum"><span id="lblSub">මුළු එකතුව</span><span id="rSub">Rs. 0.00</span></div>
@@ -440,7 +463,7 @@
   </div>
 
   <script>
-    const KEY = "diyora_suwajala_v5";
+    const KEY = "diyora_suwajala_v6";
     const def = {
       pin: "1234",
       lang: "si",
@@ -546,6 +569,15 @@
       box.style.width = Math.max(48, db.logoSize) + "px";
       box.style.height = Math.max(48, db.logoSize) + "px";
       box.innerHTML = db.logo ? `<img src="${db.logo}" alt="logo">` : "DT";
+
+      const rLogo = document.getElementById("rLogo");
+      if (db.logo) {
+        rLogo.src = db.logo;
+        rLogo.style.height = Math.max(36, Math.min(84, db.logoSize)) + "px";
+        rLogo.style.display = "block";
+      } else {
+        rLogo.style.display = "none";
+      }
 
       document.getElementById("topSub").textContent = `${db.address} • ${db.phones}`;
       document.getElementById("topBadge").textContent = db.badge;
@@ -720,15 +752,28 @@
       const custAddr = document.getElementById("fCustAddr").value.trim() || "-";
       const c = document.createElement("canvas");
       c.width = 720;
-      c.height = 740;
+      c.height = 760;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#f4f6f9";
       ctx.fillRect(0, 0, c.width, c.height);
+
+      ctx.save();
+      ctx.translate(360, 380);
+      ctx.rotate(-0.45);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
+      ctx.font = "bold 22px sans-serif";
+      for (let y = -460; y <= 460; y += 90) {
+        for (let x = -480; x <= 480; x += 260) {
+          ctx.fillText(`${db.company} • ${db.badge}`, x, y);
+        }
+      }
+      ctx.restore();
+
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 28px sans-serif";
       ctx.fillText(db.company + " | " + db.badge, 36, 56);
       ctx.font = "18px sans-serif";
-      ctx.fillText(`${invNo}   complain number - ${document.getElementById("fComplaint").value}   ${document.getElementById("fDate").value}`, 36, 96);
+      ctx.fillText(`${invNo}   Complaint No. - ${document.getElementById("fComplaint").value}   ${document.getElementById("fDate").value}`, 36, 96);
       ctx.fillText(`Customer: ${document.getElementById("fCust").value || "-"}  |  ${custPhone}`, 36, 126);
       ctx.fillText(`Address: ${custAddr}`, 36, 154);
       ctx.font = "bold 34px sans-serif";
@@ -740,7 +785,7 @@
         y += 34;
       });
       ctx.font = "bold 24px sans-serif";
-      ctx.fillText((db.lang === "en" ? "Balance Due: " : "ගෙවිය යුතු ශේෂය: ") + "Rs. " + t.due.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 680);
+      ctx.fillText((db.lang === "en" ? "Balance Due: " : "ගෙවිය යුතු ශේෂය: ") + "Rs. " + t.due.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 700);
       const a = document.createElement("a");
       a.download = `${invNo}.png`;
       a.href = c.toDataURL("image/png");
@@ -755,7 +800,7 @@
       const addr = document.getElementById("fCustAddr").value.trim() || "-";
       const custPhone = document.getElementById("fCustPhone").value.trim() || "-";
       const msg = encodeURIComponent(
-        `${db.company} (${db.badge})\nInvoice: ${invNo}\ncomplain number - ${document.getElementById("fComplaint").value}\n` +
+        `${db.company} (${db.badge})\nInvoice: ${invNo}\nComplaint No. - ${document.getElementById("fComplaint").value}\n` +
         `${db.lang === "en" ? "Customer" : "ගනුදෙනුකරු"}: ${cust}\n` +
         `${db.lang === "en" ? "Address" : "ලිපිනය"}: ${addr}\n` +
         `${db.lang === "en" ? "Phone" : "දුරකථන"}: ${custPhone}\n` +
@@ -801,17 +846,20 @@
 
     function renderReceipt() {
       const en = db.lang === "en";
-      const wm = (db.company + " • ORIGINAL").toUpperCase();
-      document.getElementById("wmLayer").innerHTML = Array.from({ length: 12 }, () => `<div>${wm}</div>`).join("");
+      const wm = (db.company + " • " + db.badge).toUpperCase();
+      document.getElementById("wmLayer").innerHTML = Array.from({ length: 24 }, () => `<div>${wm}</div>`).join("");
       document.getElementById("rBadge").textContent = db.badge;
       document.getElementById("rCompany").textContent = db.company;
       document.getElementById("rAddress").textContent = db.address;
       document.getElementById("rPhones").textContent = db.phones;
+      document.getElementById("rCta").textContent = en
+        ? "Call today for maintenance & new RO systems"
+        : "නඩත්තු සේවා සහ නව RO පද්ධති සඳහා අදම අමතන්න";
 
       const invNo = document.getElementById("fInvNo").value.trim() || formatInvNo(db.nextInvNo);
       const compVal = document.getElementById("fComplaint").value || "66824";
       document.getElementById("rInvNo").textContent = (en ? "Invoice: " : "ඉන්වොයිසිය: ") + invNo;
-      document.getElementById("rComplaint").textContent = (en ? "complaint number - " : "complain number - ") + compVal;
+      document.getElementById("rComplaint").textContent = (en ? "Complaint No. - " : "පැමිණිලි අංකය - ") + compVal;
       document.getElementById("rDate").textContent = (document.getElementById("fDate").value || "").replaceAll("-", "/");
       document.getElementById("lblTech").textContent = en ? "Technician:" : "කාර්මිකයා:";
       document.getElementById("rTech").textContent = document.getElementById("fTech").value || "-";
@@ -830,11 +878,13 @@
         `<strong>Rs. ${(x.qty * x.price).toLocaleString("en-US", { minimumFractionDigits: 2 })}</strong></div>`
       ).join("");
 
+      document.getElementById("lblItemsSum").textContent = en ? "Items Total" : "භාණ්ඩ එකතුව";
+      document.getElementById("rItemsSum").textContent = "Rs. " + t.itemsSum.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblService").textContent = en ? "Service Charge" : "සේවා ගාස්තුව";
       document.getElementById("rService").textContent = "+ Rs. " + t.service.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblDisc").textContent = en ? "Discount" : "වට්ටම (Discount)";
       document.getElementById("rDisc").textContent = "- Rs. " + t.disc.toLocaleString("en-US", { minimumFractionDigits: 2 });
-      document.getElementById("lblSub").textContent = en ? "Subtotal" : "මුළු එකතුව";
+      document.getElementById("lblSub").textContent = en ? "Total" : "මුළු එකතුව";
       document.getElementById("rSub").textContent = "Rs. " + t.gross.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblCust").textContent = en ? "Customer" : "ගනුදෙනුකරු";
       document.getElementById("rCust").textContent = document.getElementById("fCust").value.trim() || "-";
