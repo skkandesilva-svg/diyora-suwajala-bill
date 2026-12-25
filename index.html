@@ -13,6 +13,8 @@
       --muted: #9fb0c7;
       --accent: #22c55e;
       --accent-2: #0ea5e9;
+      --warn: #f59e0b;
+      --danger: #ef4444;
       --border: #263549;
     }
     * { box-sizing: border-box; }
@@ -22,6 +24,7 @@
       background: var(--bg);
       color: var(--text);
     }
+    .hidden { display: none !important; }
     .lock {
       min-height: 100vh;
       display: grid;
@@ -32,11 +35,10 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 20px;
+      padding: 22px;
       width: 100%;
       max-width: 420px;
     }
-    .hidden { display: none !important; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -46,9 +48,12 @@
       padding: 14px 18px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    .brand { font-weight: 700; font-size: 1.05rem; }
-    .badge { color: var(--accent-2); font-size: 0.9rem; margin-left: 6px; }
+    .brand { font-weight: 800; font-size: 1.05rem; }
+    .badge { color: var(--accent-2); font-size: 0.92rem; margin-left: 6px; }
     nav { display: flex; flex-wrap: wrap; gap: 6px; }
     button, input, select, textarea {
       font: inherit;
@@ -56,19 +61,21 @@
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 9px 12px;
+      padding: 9px 11px;
     }
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: var(--accent); color: #052e16; border: none; }
     button.secondary { background: var(--accent-2); color: #041c2c; border: none; }
+    button.danger { background: var(--danger); color: #fff; border: none; }
     .wrap {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 18px auto;
       padding: 0 16px;
       display: grid;
       gap: 16px;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
     }
+    .full-span { grid-column: 1 / -1; }
     .box {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -77,7 +84,23 @@
     }
     .row { display: grid; gap: 8px; margin-bottom: 10px; }
     .row-2 { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.92rem; }
+    .row-3 { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); margin-bottom: 10px; }
+    .kpis {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .lbl { color: var(--muted); font-size: 0.85rem; }
+    .kpi .val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+    .low-stock { color: var(--warn); font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
     th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
     .receipt {
       position: relative;
@@ -92,7 +115,7 @@
       inset: 0;
       display: grid;
       place-items: center;
-      font-size: 2rem;
+      font-size: 2.2rem;
       font-weight: 800;
       color: rgba(15, 23, 42, 0.06);
       transform: rotate(-24deg);
@@ -101,7 +124,7 @@
     }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     @media print {
-      header, .editor-col, .actions, .lock { display: none !important; }
+      header, .editor-col, .history-col, .actions, .lock { display: none !important; }
       body { background: #fff; }
       .wrap { display: block; margin: 0; padding: 0; }
       .receipt { box-shadow: none; border-radius: 0; }
@@ -128,10 +151,11 @@
       </div>
       <nav>
         <button onclick="showTab('bill')">බිල්පත</button>
+        <button onclick="showTab('history')">ඉතිහාසය</button>
         <button onclick="showTab('stock')">ගබඩාව</button>
         <button onclick="showTab('accounts')">ගිණුම්</button>
         <button onclick="showTab('settings')">සැකසුම්</button>
-        <button onclick="toggleLang()" id="langBtn">EN / සිං</button>
+        <button onclick="toggleLang()">EN / සිං</button>
       </nav>
     </header>
 
@@ -139,8 +163,15 @@
       <div class="box editor-col">
         <h3 style="margin-top:0;">බිල්පත් විස්තර</h3>
         <div class="row-2">
+          <input id="invNo" placeholder="බිල් අංකය" oninput="renderReceipt()" />
+          <input id="invDate" type="date" onchange="renderReceipt()" />
+        </div>
+        <div class="row-2">
           <input id="custName" placeholder="පාරිභෝගික නම" oninput="renderReceipt()" />
           <input id="custPhone" placeholder="WhatsApp / දුරකථන" oninput="renderReceipt()" />
+        </div>
+        <div class="row">
+          <input id="custAddr" placeholder="ලිපිනය / ප්‍රදේශය" oninput="renderReceipt()" />
         </div>
         <div class="row-2">
           <select id="stockPick" onchange="pickStockItem()"></select>
@@ -157,9 +188,18 @@
           <tbody id="billItems"></tbody>
         </table>
 
+        <div class="row-2" style="margin-top:10px;">
+          <input id="discountAmt" type="number" min="0" value="0" placeholder="Discount (LKR)" oninput="renderReceipt()" />
+          <input id="taxPct" type="number" min="0" value="0" placeholder="Tax (%)" oninput="renderReceipt()" />
+        </div>
+        <div class="row">
+          <input id="warrantyNote" placeholder="Warranty / Service Note" oninput="renderReceipt()" />
+        </div>
+
         <div class="actions">
           <button class="primary" onclick="saveInvoice()">සුරකින්න &amp; Stock අඩු කරන්න</button>
           <button onclick="window.print()">Print / PDF</button>
+          <button class="secondary" onclick="downloadPng()">PNG බාගත කරන්න</button>
           <button class="secondary" onclick="shareWhatsApp()">WhatsApp Share</button>
         </div>
       </div>
@@ -175,54 +215,77 @@
             <img id="rLogo" alt="" style="max-height:54px;display:none;" />
           </div>
           <hr style="border:none;border-top:1px solid #cbd5e1;margin:12px 0;" />
-          <div style="font-size:0.9rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;gap:8px;flex-wrap:wrap;">
+            <div><strong id="lblInv">බිල් අංකය:</strong> <span id="rInv">-</span></div>
+            <div><strong id="lblDate">දිනය:</strong> <span id="rDate">-</span></div>
+          </div>
+          <div style="font-size:0.88rem;margin-top:4px;">
             <div><strong id="lblCust">පාරිභෝගිකයා:</strong> <span id="rCust">-</span></div>
             <div><strong id="lblPhone">දුරකථන:</strong> <span id="rPhone">-</span></div>
+            <div><strong id="lblAddr">ලිපිනය:</strong> <span id="rAddr">-</span></div>
           </div>
           <table style="color:#0f172a;">
             <thead><tr><th>Item</th><th>Qty</th><th>Total</th></tr></thead>
             <tbody id="rRows"></tbody>
           </table>
-          <div style="text-align:right;font-size:1.1rem;font-weight:800;margin-top:12px;">
-            <span id="lblTotal">මුළු එකතුව:</span> LKR <span id="rTotal">0.00</span>
+          <div style="margin-top:10px;font-size:0.9rem;text-align:right;">
+            <div>Subtotal: LKR <span id="rSub">0.00</span></div>
+            <div>Discount: -LKR <span id="rDisc">0.00</span></div>
+            <div>Tax: +LKR <span id="rTax">0.00</span></div>
+            <div style="font-size:1.12rem;font-weight:800;margin-top:4px;">
+              <span id="lblTotal">මුළු එකතුව:</span> LKR <span id="rTotal">0.00</span>
+            </div>
           </div>
-          <p id="rNote" style="margin-top:14px;font-size:0.85rem;color:#334155;">ස්තුතියි! නැවතත් පැමිණෙන්න.</p>
+          <p id="rWarranty" style="margin-top:10px;font-size:0.82rem;color:#334155;"></p>
+          <p id="rNote" style="margin-top:8px;font-size:0.85rem;color:#334155;">ස්තුතියි! නැවතත් පැමිණෙන්න.</p>
         </div>
       </div>
     </section>
 
+    <section id="tab-history" class="wrap hidden">
+      <div class="box full-span history-col">
+        <h3 style="margin-top:0;">බිල් ඉතිහාසය (Invoice History)</h3>
+        <table>
+          <thead><tr><th>අංකය</th><th>දිනය</th><th>පාරිභෝගිකයා</th><th>මුළු මුදල</th><th>ක්‍රියා</th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section id="tab-stock" class="wrap hidden">
-      <div class="box">
-        <h3 style="margin-top:0;">ගබඩා පාලනය (Stock)</h3>
-        <div class="row-2">
+      <div class="box full-span">
+        <h3 style="margin-top:0;">ගබඩා පාලනය (Stock) — Low Stock Alert (&le; 3)</h3>
+        <div id="lowStockBanner" class="low-stock" style="margin-bottom:10px;"></div>
+        <div class="row-3">
           <input id="stName" placeholder="Filter / භාණ්ඩ නම" />
           <input id="stQty" type="number" value="1" placeholder="ප්‍රමාණය" />
-        </div>
-        <div class="row-2">
           <input id="stPrice" type="number" value="0" placeholder="ඒකක මිල (LKR)" />
-          <button class="primary" onclick="addStock()">Stock එක් කරන්න</button>
         </div>
+        <button class="primary" onclick="addStock()">Stock එක් කරන්න</button>
         <table>
-          <thead><tr><th>භාණ්ඩය</th><th>Qty</th><th>මිල</th></tr></thead>
+          <thead><tr><th>භාණ්ඩය</th><th>Qty</th><th>මිල</th><th>ක්‍රියා</th></tr></thead>
           <tbody id="stockRows"></tbody>
         </table>
       </div>
     </section>
 
     <section id="tab-accounts" class="wrap hidden">
-      <div class="box">
+      <div class="box full-span">
         <h3 style="margin-top:0;">ආදායම් / වියදම් ගිණුම්</h3>
-        <div class="row-2">
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">මුළු ආදායම</div><div class="val" id="kpiIncome" style="color:var(--accent);">0</div></div>
+          <div class="kpi"><div class="lbl">මුළු වියදම</div><div class="val" id="kpiExpense" style="color:var(--danger);">0</div></div>
+          <div class="kpi"><div class="lbl">ශුද්ධ ලාභය</div><div class="val" id="kpiProfit" style="color:var(--accent-2);">0</div></div>
+        </div>
+        <div class="row-3">
           <select id="txType">
             <option value="income">ආදායම (Income)</option>
             <option value="expense">වියදම (Expense)</option>
           </select>
           <input id="txAmount" type="number" placeholder="මුදල (LKR)" />
-        </div>
-        <div class="row">
           <input id="txNote" placeholder="විස්තරය" />
-          <button class="primary" onclick="addTx()">සටහන් කරන්න</button>
         </div>
+        <button class="primary" onclick="addTx()">සටහන් කරන්න</button>
         <table>
           <thead><tr><th>වර්ගය</th><th>විස්තරය</th><th>මුදල</th></tr></thead>
           <tbody id="txRows"></tbody>
@@ -231,7 +294,7 @@
     </section>
 
     <section id="tab-settings" class="wrap hidden">
-      <div class="box">
+      <div class="box full-span">
         <h3 style="margin-top:0;">සැකසුම් &amp; Backup</h3>
         <div class="row">
           <input id="setBrand" placeholder="ආයතන නම" />
@@ -250,21 +313,24 @@
   </div>
 
   <script>
-    const KEY = "diyora_suwajala_v1";
+    const KEY = "diyora_suwajala_v2";
     const def = {
       pin: "1234",
       lang: "si",
+      invSeq: 1001,
       brand: "DIYORA TECHNOLOGY",
       tagline: "සුවජල — RO Water Purification & Service",
       watermark: "සුවජල",
       logo: "",
       stock: [
         { name: "Sediment Filter 10\"", qty: 10, price: 1500 },
+        { name: "Carbon Block Filter", qty: 3, price: 2200 },
         { name: "RO Membrane", qty: 5, price: 8500 }
       ],
-      tx: []
+      tx: [],
+      invoices: []
     };
-    let db = JSON.parse(localStorage.getItem(KEY) || "null") || structuredClone(def);
+    let db = Object.assign(structuredClone(def), JSON.parse(localStorage.getItem(KEY) || "{}"));
     let currentItems = [];
 
     function saveDb() { localStorage.setItem(KEY, JSON.stringify(db)); }
@@ -278,7 +344,7 @@
       }
     }
     function showTab(name) {
-      ["bill","stock","accounts","settings"].forEach(t => {
+      ["bill","history","stock","accounts","settings"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
       });
     }
@@ -304,21 +370,65 @@
       renderReceipt();
     }
     function removeItem(i) { currentItems.splice(i, 1); renderReceipt(); }
+
+    function calcTotals() {
+      const sub = currentItems.reduce((s, i) => s + i.qty * i.price, 0);
+      const disc = Math.max(0, Number(document.getElementById("discountAmt").value || 0));
+      const taxPct = Math.max(0, Number(document.getElementById("taxPct").value || 0));
+      const afterDisc = Math.max(0, sub - disc);
+      const tax = afterDisc * (taxPct / 100);
+      const total = afterDisc + tax;
+      return { sub, disc, tax, total };
+    }
+
     function saveInvoice() {
       if (!currentItems.length) return alert("භාණ්ඩ එක් කරන්න");
-      let total = 0;
+      const { total } = calcTotals();
       currentItems.forEach(it => {
-        total += it.qty * it.price;
         const found = db.stock.find(s => s.name === it.name);
         if (found) found.qty = Math.max(0, found.qty - it.qty);
       });
-      const cust = document.getElementById("custName").value.trim() || "Customer";
-      db.tx.push({ type: "income", note: "Invoice - " + cust, amount: total });
+      const inv = {
+        no: document.getElementById("invNo").value.trim() || ("INV-" + db.invSeq),
+        date: document.getElementById("invDate").value || new Date().toISOString().slice(0,10),
+        cust: document.getElementById("custName").value.trim() || "Customer",
+        phone: document.getElementById("custPhone").value.trim(),
+        addr: document.getElementById("custAddr").value.trim(),
+        warranty: document.getElementById("warrantyNote").value.trim(),
+        items: structuredClone(currentItems),
+        total
+      };
+      db.invoices.unshift(inv);
+      db.invSeq += 1;
+      db.tx.push({ type: "income", note: inv.no + " - " + inv.cust, amount: total });
       saveDb();
+      document.getElementById("invNo").value = "INV-" + db.invSeq;
       renderStock();
       renderTx();
-      alert("බිල සුරැකුණා & Stock යාවත්කාලීන වුණා");
+      renderHistory();
+      alert("බිල සුරැකුණා, History එකට එක් වුණා & Stock යාවත්කාලීන වුණා");
     }
+
+    function loadInvoice(idx) {
+      const inv = db.invoices[idx];
+      if (!inv) return;
+      document.getElementById("invNo").value = inv.no;
+      document.getElementById("invDate").value = inv.date;
+      document.getElementById("custName").value = inv.cust;
+      document.getElementById("custPhone").value = inv.phone || "";
+      document.getElementById("custAddr").value = inv.addr || "";
+      document.getElementById("warrantyNote").value = inv.warranty || "";
+      currentItems = structuredClone(inv.items || []);
+      renderReceipt();
+      showTab("bill");
+    }
+
+    function deleteInvoice(idx) {
+      db.invoices.splice(idx, 1);
+      saveDb();
+      renderHistory();
+    }
+
     function addStock() {
       const name = document.getElementById("stName").value.trim();
       const qty = Number(document.getElementById("stQty").value || 0);
@@ -328,6 +438,17 @@
       saveDb();
       renderStock();
     }
+    function adjustStock(idx, delta) {
+      db.stock[idx].qty = Math.max(0, Number(db.stock[idx].qty || 0) + delta);
+      saveDb();
+      renderStock();
+    }
+    function deleteStock(idx) {
+      db.stock.splice(idx, 1);
+      saveDb();
+      renderStock();
+    }
+
     function addTx() {
       const type = document.getElementById("txType").value;
       const amount = Number(document.getElementById("txAmount").value || 0);
@@ -337,6 +458,7 @@
       saveDb();
       renderTx();
     }
+
     function uploadLogo(e) {
       const f = e.target.files[0];
       if (!f) return;
@@ -344,6 +466,7 @@
       r.onload = () => { db.logo = r.result; saveDb(); renderReceipt(); };
       r.readAsDataURL(f);
     }
+
     function saveSettings() {
       db.brand = document.getElementById("setBrand").value.trim() || db.brand;
       db.tagline = document.getElementById("setTagline").value.trim() || db.tagline;
@@ -354,6 +477,7 @@
       renderReceipt();
       alert("සැකසුම් සුරැකුණා");
     }
+
     function exportJson() {
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
@@ -361,6 +485,7 @@
       a.download = "diyora-suwajala-backup.json";
       a.click();
     }
+
     function importJson(e) {
       const f = e.target.files[0];
       if (!f) return;
@@ -372,33 +497,111 @@
       };
       r.readAsText(f);
     }
+
+    function downloadPng() {
+      const { total } = calcTotals();
+      const inv = document.getElementById("rInv").textContent;
+      const cust = document.getElementById("rCust").textContent;
+      const canvas = document.createElement("canvas");
+      canvas.width = 760;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText(db.brand + " | " + db.watermark, 36, 62);
+      ctx.font = "18px sans-serif";
+      ctx.fillText("Invoice: " + inv + "   Date: " + document.getElementById("rDate").textContent, 36, 108);
+      ctx.fillText("Customer: " + cust, 36, 144);
+      let y = 196;
+      currentItems.forEach(it => {
+        ctx.fillText(`${it.name} x${it.qty} — LKR ${(it.qty * it.price).toLocaleString()}`, 36, y);
+        y += 32;
+      });
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("Total: LKR " + total.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, canvas.height - 60);
+      const a = document.createElement("a");
+      a.download = `${inv || "invoice"}.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    }
+
     function shareWhatsApp() {
-      const cust = document.getElementById("custName").value.trim() || "Customer";
-      const total = currentItems.reduce((s, i) => s + i.qty * i.price, 0);
+      const inv = document.getElementById("rInv").textContent;
+      const cust = document.getElementById("rCust").textContent;
+      const { total } = calcTotals();
       const phone = document.getElementById("custPhone").value.replace(/\D/g, "");
-      const msg = encodeURIComponent(`${db.brand} | සුවජල\nCustomer: ${cust}\nTotal: LKR ${total.toLocaleString()}`);
+      const msg = encodeURIComponent(`${db.brand} | සුවජල\nInvoice: ${inv}\nCustomer: ${cust}\nTotal: LKR ${total.toLocaleString()}`);
       const url = phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`;
       window.open(url, "_blank");
     }
+
     function renderStock() {
       const sel = document.getElementById("stockPick");
       sel.innerHTML = `<option value="">-- Stock --</option>` + db.stock.map((s, i) => `<option value="${i}">${s.name} (${s.qty})</option>`).join("");
-      document.getElementById("stockRows").innerHTML = db.stock.map(s => `<tr><td>${s.name}</td><td>${s.qty}</td><td>${s.price}</td></tr>`).join("");
+      const lows = db.stock.filter(s => Number(s.qty) <= 3).map(s => `${s.name} (${s.qty})`);
+      document.getElementById("lowStockBanner").textContent = lows.length ? "Low Stock: " + lows.join(", ") : "";
+      document.getElementById("stockRows").innerHTML = db.stock.map((s, i) =>
+        `<tr>
+          <td class="${Number(s.qty) <= 3 ? 'low-stock' : ''}">${s.name}</td>
+          <td>${s.qty}</td>
+          <td>${s.price}</td>
+          <td>
+            <button onclick="adjustStock(${i}, 1)">+1</button>
+            <button onclick="adjustStock(${i}, -1)">-1</button>
+            <button class="danger" onclick="deleteStock(${i})">x</button>
+          </td>
+        </tr>`
+      ).join("");
     }
+
     function renderTx() {
-      document.getElementById("txRows").innerHTML = db.tx.slice().reverse().map(t => `<tr><td>${t.type}</td><td>${t.note}</td><td>${t.amount}</td></tr>`).join("");
+      const inc = db.tx.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const exp = db.tx.filter(t => t.type === "expense").reduce((s, t) => s + Number(t.amount || 0), 0);
+      document.getElementById("kpiIncome").textContent = "LKR " + inc.toLocaleString();
+      document.getElementById("kpiExpense").textContent = "LKR " + exp.toLocaleString();
+      document.getElementById("kpiProfit").textContent = "LKR " + (inc - exp).toLocaleString();
+      document.getElementById("txRows").innerHTML = db.tx.slice().reverse().map(t =>
+        `<tr><td>${t.type}</td><td>${t.note}</td><td>${Number(t.amount).toLocaleString()}</td></tr>`
+      ).join("");
     }
+
+    function renderHistory() {
+      document.getElementById("historyRows").innerHTML = db.invoices.map((inv, i) =>
+        `<tr>
+          <td>${inv.no}</td>
+          <td>${inv.date}</td>
+          <td>${inv.cust}</td>
+          <td>LKR ${Number(inv.total).toLocaleString()}</td>
+          <td>
+            <button onclick="loadInvoice(${i})">Open</button>
+            <button class="danger" onclick="deleteInvoice(${i})">x</button>
+          </td>
+        </tr>`
+      ).join("");
+    }
+
     function renderReceipt() {
       const en = db.lang === "en";
       document.getElementById("rBrand").textContent = db.brand;
       document.getElementById("rTagline").textContent = db.tagline;
       document.getElementById("wmText").textContent = db.watermark;
+      document.getElementById("lblInv").textContent = en ? "Invoice:" : "බිල් අංකය:";
+      document.getElementById("lblDate").textContent = en ? "Date:" : "දිනය:";
       document.getElementById("lblCust").textContent = en ? "Customer:" : "පාරිභෝගිකයා:";
       document.getElementById("lblPhone").textContent = en ? "Phone:" : "දුරකථන:";
+      document.getElementById("lblAddr").textContent = en ? "Address:" : "ලිපිනය:";
       document.getElementById("lblTotal").textContent = en ? "Total:" : "මුළු එකතුව:";
       document.getElementById("rNote").textContent = en ? "Thank you for your business!" : "ස්තුතියි! නැවතත් පැමිණෙන්න.";
+
+      document.getElementById("rInv").textContent = document.getElementById("invNo").value || ("INV-" + db.invSeq);
+      document.getElementById("rDate").textContent = document.getElementById("invDate").value || "-";
       document.getElementById("rCust").textContent = document.getElementById("custName").value || "-";
       document.getElementById("rPhone").textContent = document.getElementById("custPhone").value || "-";
+      document.getElementById("rAddr").textContent = document.getElementById("custAddr").value || "-";
+      document.getElementById("rWarranty").textContent = document.getElementById("warrantyNote").value || "";
+
       const img = document.getElementById("rLogo");
       if (db.logo) { img.src = db.logo; img.style.display = "block"; } else { img.style.display = "none"; }
 
@@ -408,18 +611,25 @@
       document.getElementById("rRows").innerHTML = currentItems.map(it =>
         `<tr><td>${it.name}</td><td>${it.qty}</td><td>${(it.qty * it.price).toLocaleString()}</td></tr>`
       ).join("");
-      const total = currentItems.reduce((s, i) => s + i.qty * i.price, 0);
+
+      const { sub, disc, tax, total } = calcTotals();
+      document.getElementById("rSub").textContent = sub.toLocaleString("en-US", { minimumFractionDigits: 2 });
+      document.getElementById("rDisc").textContent = disc.toLocaleString("en-US", { minimumFractionDigits: 2 });
+      document.getElementById("rTax").textContent = tax.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("rTotal").textContent = total.toLocaleString("en-US", { minimumFractionDigits: 2 });
     }
+
     function initUI() {
+      if (!document.getElementById("invNo").value) document.getElementById("invNo").value = "INV-" + db.invSeq;
+      if (!document.getElementById("invDate").value) document.getElementById("invDate").value = new Date().toISOString().slice(0,10);
       document.getElementById("setBrand").value = db.brand;
       document.getElementById("setTagline").value = db.tagline;
       document.getElementById("setWatermark").value = db.watermark;
       renderStock();
       renderTx();
+      renderHistory();
       renderReceipt();
     }
   </script>
 </body>
 </html>
-#000000
