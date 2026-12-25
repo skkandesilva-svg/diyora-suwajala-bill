@@ -190,7 +190,7 @@
       position: relative; z-index: 1;
     }
     .r-item { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #eef2f7; font-size: 0.92rem; }
-    .r-sum { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.92rem; }
+    .r-sum { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 0.92rem; }
     .r-due { display: flex; justify-content: space-between; padding-top: 10px; margin-top: 6px; border-top: 1px solid #cbd5e1; font-weight: 900; font-size: 1.05rem; }
     .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 
@@ -440,7 +440,7 @@
   </div>
 
   <script>
-    const KEY = "diyora_suwajala_v4";
+    const KEY = "diyora_suwajala_v5";
     const def = {
       pin: "1234",
       lang: "si",
@@ -716,9 +716,11 @@
     function downloadPng() {
       const t = totals();
       const invNo = document.getElementById("fInvNo").value.trim() || formatInvNo(db.nextInvNo);
+      const custPhone = document.getElementById("fCustPhone").value.trim() || "-";
+      const custAddr = document.getElementById("fCustAddr").value.trim() || "-";
       const c = document.createElement("canvas");
       c.width = 720;
-      c.height = 720;
+      c.height = 740;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#f4f6f9";
       ctx.fillRect(0, 0, c.width, c.height);
@@ -727,17 +729,18 @@
       ctx.fillText(db.company + " | " + db.badge, 36, 56);
       ctx.font = "18px sans-serif";
       ctx.fillText(`${invNo}   complain number - ${document.getElementById("fComplaint").value}   ${document.getElementById("fDate").value}`, 36, 96);
-      ctx.fillText(`Customer: ${document.getElementById("fCust").value || "-"}  |  ${document.getElementById("fCustPhone").value || "-"}`, 36, 126);
+      ctx.fillText(`Customer: ${document.getElementById("fCust").value || "-"}  |  ${custPhone}`, 36, 126);
+      ctx.fillText(`Address: ${custAddr}`, 36, 154);
       ctx.font = "bold 34px sans-serif";
-      ctx.fillText("Rs. " + t.gross.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 174);
-      let y = 230;
+      ctx.fillText("Rs. " + t.gross.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 202);
+      let y = 258;
       items.forEach(x => {
         ctx.font = "20px sans-serif";
         ctx.fillText(`${x.name} x${x.qty}  Rs. ${(x.qty * x.price).toLocaleString()}`, 36, y);
         y += 34;
       });
       ctx.font = "bold 24px sans-serif";
-      ctx.fillText((db.lang === "en" ? "Balance Due: " : "ගෙවිය යුතු ශේෂය: ") + "Rs. " + t.due.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 650);
+      ctx.fillText((db.lang === "en" ? "Balance Due: " : "ගෙවිය යුතු ශේෂය: ") + "Rs. " + t.due.toLocaleString("en-US", { minimumFractionDigits: 2 }), 36, 680);
       const a = document.createElement("a");
       a.download = `${invNo}.png`;
       a.href = c.toDataURL("image/png");
@@ -748,9 +751,9 @@
       const t = totals();
       const invNo = document.getElementById("fInvNo").value.trim() || formatInvNo(db.nextInvNo);
       const phone = document.getElementById("fCustPhone").value.replace(/\D/g, "");
-      const cust = document.getElementById("fCust").value || "-";
-      const addr = document.getElementById("fCustAddr").value || "-";
-      const custPhone = document.getElementById("fCustPhone").value || "-";
+      const cust = document.getElementById("fCust").value.trim() || "-";
+      const addr = document.getElementById("fCustAddr").value.trim() || "-";
+      const custPhone = document.getElementById("fCustPhone").value.trim() || "-";
       const msg = encodeURIComponent(
         `${db.company} (${db.badge})\nInvoice: ${invNo}\ncomplain number - ${document.getElementById("fComplaint").value}\n` +
         `${db.lang === "en" ? "Customer" : "ගනුදෙනුකරු"}: ${cust}\n` +
@@ -834,11 +837,11 @@
       document.getElementById("lblSub").textContent = en ? "Subtotal" : "මුළු එකතුව";
       document.getElementById("rSub").textContent = "Rs. " + t.gross.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblCust").textContent = en ? "Customer" : "ගනුදෙනුකරු";
-      document.getElementById("rCust").textContent = document.getElementById("fCust").value || "-";
+      document.getElementById("rCust").textContent = document.getElementById("fCust").value.trim() || "-";
       document.getElementById("lblCustAddr").textContent = en ? "Address" : "ලිපිනය";
-      document.getElementById("rCustAddr").textContent = document.getElementById("fCustAddr").value || "-";
+      document.getElementById("rCustAddr").textContent = document.getElementById("fCustAddr").value.trim() || "-";
       document.getElementById("lblCustPhone").textContent = en ? "Phone" : "දුරකථන";
-      document.getElementById("rCustPhone").textContent = document.getElementById("fCustPhone").value || "-";
+      document.getElementById("rCustPhone").textContent = document.getElementById("fCustPhone").value.trim() || "-";
       document.getElementById("lblPaid").textContent = en ? "First Installment" : "පළමු වාරිකය";
       document.getElementById("rPaid").textContent = "Rs. " + t.paid.toLocaleString("en-US", { minimumFractionDigits: 2 });
       document.getElementById("lblDue").textContent = en ? "Balance Due" : "ගෙවිය යුතු ශේෂය";
